@@ -1,4 +1,4 @@
-# ui-design-doctor 踩坑沉淀
+# ui-design-doctor-skill 踩坑沉淀
 
 > 开发/维护过程中遇到的所有坑，按标签归档。
 

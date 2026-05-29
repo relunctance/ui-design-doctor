@@ -1,4 +1,4 @@
-# ui-design-doctor 参考文档
+# ui-design-doctor-skill 参考文档
 
 > 详细文档按主题原子化拆分，主文件只保留概要。
 

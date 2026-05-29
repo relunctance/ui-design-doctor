@@ -1,9 +1,9 @@
 # Taste Skill 规范引用索引
 
-> ui-design-doctor 通过此文件引用 Taste Skill 全部规范
+> ui-design-doctor-skill 通过此文件引用 Taste Skill 全部规范
 > 版本锁定：按 commit SHA 而非版本号
 > 
-> **注意**：此文件是 ui-design-doctor 的子模块，不修改 Taste Skill 源文件
+> **注意**：此文件是 ui-design-doctor-skill 的子模块，不修改 Taste Skill 源文件
 
 ## 版本信息
 

@@ -1,5 +1,5 @@
 ---
-name: ui-design-doctor
+name: ui-design-doctor-skill
 description: "UI土味诊断器 — 诊断页面土味，给出量化打分 + 可执行优化建议。当用户说「诊断页面」「检查土味」「设计评审」「UI打分」「评估设计质量」时触发。"
 triggers:
   - "诊断页面"
@@ -19,7 +19,7 @@ taste_skill:
   version_tag: "v2-experimental"
 platforms: all
 tags:
-  - ui-design-doctor
+  - ui-design-doctor-skill
   - design
   - css
   - quality
@@ -27,7 +27,7 @@ tags:
   - taste-skill
 ---
 
-# ui-design-doctor
+# ui-design-doctor-skill
 
 > UI 土味诊断器 — 诊断页面土味，给出量化打分 + 可执行优化建议。
 
@@ -406,7 +406,7 @@ learns/diagnosis-history/
 ## 文件结构
 
 ```
-ui-design-doctor/
+ui-design-doctor-skill/
 ├── SKILL.md                  # 主文件（核心流程）
 ├── README.md                 # 入口文档
 ├── learns/

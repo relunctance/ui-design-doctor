@@ -1,4 +1,4 @@
-# ui-design-doctor
+# ui-design-doctor-skill
 
 > **UI 土味诊断器** — 诊断页面土味，给出量化打分 + 可执行优化建议。
 
@@ -26,7 +26,7 @@
 ## 文件结构
 
 ```
-ui-design-doctor/
+ui-design-doctor-skill/
 ├── SKILL.md                  # 主文件
 ├── README.md                 # 本文件
 ├── learns/
