@@ -66,6 +66,79 @@
 
 ---
 
+## Taste Skill 特有土味（#33-47）
+
+> 以下土味检查项来自 Taste Skill v2-experimental（commit 8e3f2a1）
+> 新增 15 项，按 4 类分类
+
+### 配色类-T（#33-36）
+
+| # | 土味特征 | 扣分 | 检查正则 |
+|---|----------|------|---------|
+| 33 | AI Purple/Blue 渐变默认 | -2 | `gradient.*purple\|blue\|#[0-9a-f]{6}` |
+| 34 | 全屏渐变背景 | -2 | `min-h-screen.*gradient` |
+| 35 | 纯黑色同半径阴影 | -2 | `box-shadow.*0\s+\d+px.*0` |
+| 36 | warm-craft 默认调色 | -1 | `#f5f1ea\|#b08947` |
+
+### 字体类-T（#37-39）
+
+| # | 土味特征 | 扣分 | 检查方法 |
+|---|----------|------|---------|
+| 37 | Inter + slate-900 默认字体 | -1 | CSS font-family 顺序 |
+| 38 | Fraunces/Instrument_Serif 默认衬线 | -2 | 字体加载列表 |
+| 39 | 未优化的字体加载（无 display=swap） | -1 | Google Fonts URL 检查 |
+
+### 布局类-T（#40-44）
+
+| # | 土味特征 | 扣分 | 检查方法 |
+|---|----------|------|---------|
+| 40 | 居中 Hero 布局（VARIANCE≤4 除外） | -1 | HTML 结构分析 |
+| 41 | 居中三列特性卡片 | -1 | Flex/Grid 布局 |
+| 42 | 纯文字 hero（无真实视觉） | -2 | img/svg 存在性 |
+| 43 | div 伪造截图 | -2 | 组件结构 |
+| 44 | h-screen 代替 min-h-[100dvh] | -1 | CSS 检查 |
+
+### 动效类-T（#45-47）
+
+| # | 土味特征 | 扣分 | 检查方法 |
+|---|----------|------|---------|
+| 45 | 每个 hover 都做动效 | -1 | CSS :hover 数量 |
+| 46 | window.addEventListener scroll | -2 | JS 代码（应用 IntersectionObserver） |
+| 47 | 禁用 glassmorphism | -1 | backdrop-filter |
+
+### 检查命令
+
+```bash
+# 配色类-T
+grep -r "gradient" src/**/*.css | grep -i "purple\|blue" | wc -l
+
+# 字体类-T
+grep -r "Inter" src/**/*.css | grep -i "slate-900" | wc -l
+
+# 布局类-T
+grep -r "h-screen" src/**/*.css | wc -l
+
+# 动效类-T
+grep -r "addEventListener.*scroll" src/**/*.js | wc -l
+```
+
+### 扣分汇总
+
+| 类别 | 数量 | 最大扣分 |
+|------|------|---------|
+| 配色类（原） | 7 项 | -10 |
+| 光影类（原） | 5 项 | -8 |
+| 动效类（原） | 8 项 | -9 |
+| 排版类（原） | 6 项 | -6 |
+| 功能类（原） | 6 项 | -10 |
+| **配色类-T（新增）** | 4 项 | -7 |
+| **字体类-T（新增）** | 3 项 | -4 |
+| **布局类-T（新增）** | 5 项 | -7 |
+| **动效类-T（新增）** | 3 项 | -4 |
+| **合计** | **47 项** | **-65** |
+
+---
+
 ## Anti-Kitsch 配色建议
 
 ### Aurora 三色降饱和方案

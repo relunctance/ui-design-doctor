@@ -11,7 +11,12 @@ triggers:
 category: design
 author: relunctance
 created: 2026-05-28
-updated: 2026-05-28
+updated: 2026-05-29
+version: 2.1.0
+taste_skill:
+  reference: "Leonxlnx/taste-skill"
+  commit: "8e3f2a1"
+  version_tag: "v2-experimental"
 platforms: all
 tags:
   - ui-design-doctor
@@ -19,6 +24,7 @@ tags:
   - css
   - quality
   - review
+  - taste-skill
 ---
 
 # ui-design-doctor
@@ -185,13 +191,133 @@ tags:
 | 11 | Loading状态跳跃 | -1 |
 | 12 | 动效过多（每个hover都动） | -1 |
 
-完整土味清单（26项）见：[references/bad-taste.md](./references/bad-taste.md)
+完整土味清单（26项原+15项Taste新增）见：[references/bad-taste.md](./references/bad-taste.md)
+
+---
+
+## Step 5.5：Taste Skill 规范检查（新增）
+
+> 引用 Taste Skill v2-experimental（commit 8e3f2a1）规范，检查是否符合设计规范
+
+### 5.5.1 三参数设置检查
+
+检查 design.md 或用户提供的设计规范中是否包含三参数设置：
+
+| 参数 | 说明 | 检查项 |
+|------|------|--------|
+| VARIANCE | 布局多样性（1-10） | 是否设置？值是否 ≥ 5？ |
+| MOTION | 动效编排（1-10） | 是否设置？值是否 ≥ 5？ |
+| DENSITY | 视觉密度（1-10） | 是否设置？值是否与场景匹配？ |
+
+**Taste 规范**：
+- VARIANCE ≥ 7：高多样性（现代不对称布局）
+- VARIANCE ≤ 3：可接受居中对称
+- MOTION ≥ 7：Spring 物理动效
+- MOTION ≤ 3：简单 hover 动效即可
+
+### 5.5.2 AI Default 模式检查
+
+检查是否使用了以下 AI Default 模式（来自 [references/taste-index.md](./references/taste-index.md)）：
+
+**配色类**：
+- ❌ AI Purple/Blue 渐变 `gradient.*purple|blue`
+- ❌ 全屏渐变背景
+- ❌ 纯黑色同半径阴影 `box-shadow.*0\s+\d+px.*0`
+
+**字体类**：
+- ❌ Inter + slate-900 默认字体
+- ❌ Fraunces/Instrument_Serif 默认衬线
+- ❌ 未优化的字体加载（无 display=swap）
+
+**布局类**：
+- ❌ 居中 Hero 布局（VARIANCE≤4 除外）
+- ❌ 居中三列特性卡片
+- ❌ 纯文字 hero（无真实视觉）
+- ❌ h-screen 代替 min-h-[100dvh]
+
+**动效类**：
+- ❌ window.addEventListener scroll（应用 IntersectionObserver）
+- ❌ 每个 hover 都做动效
+- ❌ glassmorphism 滥用
+
+### 5.5.3 GSAP 骨架合规检查
+
+如果代码使用了 GSAP/ScrollTrigger，检查是否遵循规范骨架：
+
+| 骨架 | 正确用法 | 错误用法 |
+|------|---------|---------|
+| Sticky Stack | `pin: true` + `scrub: 1` | 每个 card 都 pin 到顶部 |
+| Horizontal Pan | 动态计算 `scrollWidth` | 硬编码 `end: "+=3000"` |
+| Scroll Reveal | `stagger` 分批显现 | 全部同时显现 |
+
+详见：[references/code-snippets.md](./references/code-snippets.md)（GSAP 规范骨架）
+
+### 5.5.4 设计系统合规检查
+
+检查是否符合推荐的设计系统：
+
+| Brief 类型 | 推荐方案 |
+|-----------|---------|
+| Microsoft/企业 SaaS | Fluent UI |
+| Google 风格 | Material Web |
+| IBM B2B | Carbon |
+| 现代 SaaS | shadcn/ui |
+| Tailwind 基础 | Tailwind v4 |
 
 ---
 
 ## Step 6：输出格式
 
-### 6.1 诊断报告（Markdown）
+> **重要**：同时输出两种格式
+> - **JSON 格式**：供 AI-Agent 解析和自动化处理
+> - **Markdown 格式**：供人类阅读
+
+### 6.0 JSON 格式（AI-Agent 优先输出）
+
+```json
+{
+  "diagnosis": {
+    "version": "2.1.0",
+    "timestamp": "2026-05-29T10:00:00Z",
+    "product_type": "{type}",
+    "business_scenario": "{scenario}",
+    "total_score": 82.5,
+    "grade": "B",
+    "taste_compliance": {
+      "variance": { "value": 6, "score": 0.8, "status": "pass", "reason": "部分居中布局" },
+      "motion": { "value": 7, "score": 0.9, "status": "pass", "reason": "Spring 物理动效" },
+      "density": { "value": 5, "score": 0.7, "status": "warning", "reason": "中等密度" }
+    },
+    "bad_taste_items": [
+      { "id": 1, "category": "配色类", "desc": "全屏渐变背景", "deduct": -2, "location": "hero-section", "evidence": "style.css:42" },
+      { "id": 33, "category": "配色类-T", "desc": "AI Purple/Blue 渐变", "deduct": -2, "location": "hero-gradient", "evidence": "tokens.css:15" },
+      { "id": 37, "category": "字体类-T", "desc": "Inter + slate-900 默认", "deduct": -1, "location": "global", "evidence": "index.css:3" }
+    ],
+    "dimensions": [
+      { "id": 1, "name": "光影层次", "score": 7, "weight": 0.15, "evidence": "card.css:42" },
+      { "id": 2, "name": "材质质感", "score": 6, "weight": 0.10, "evidence": "button.css:15" },
+      { "id": 17, "name": "设计规范符合度", "score": 7.5, "weight": 0.05, "evidence": "三参数设置正确" }
+    ],
+    "recommendations": [
+      { "priority": "P0", "action": "移除 AI Purple 渐变，改用中性色", "files": ["tokens.css", "hero.css"] },
+      { "priority": "P1", "action": "增加 VARIANCE 到 7 以上", "files": ["layout.css"] },
+      { "priority": "P2", "action": "增加 Spring bounce easing", "files": ["motion.css"] }
+    ],
+    "gsap_compliance": {
+      "status": "pass",
+      "skeletons_used": ["Sticky Stack"],
+      "violations": []
+    },
+    "design_system_compliance": {
+      "status": "pass",
+      "recommended": "shadcn/ui",
+      "actual": "custom"
+    }
+  }
+}
+```
+
+### 6.1 诊断报告（Markdown，人类可读）
 
 ```markdown
 # UI 土味诊断报告
@@ -287,11 +413,12 @@ ui-design-doctor/
 │   └── README.md
 └── references/
     ├── README.md             # 索引
-    ├── scoring-rules.md       # 16维度打分细则
-    ├── bad-taste.md          # 土味清单（26项）
-    ├── code-snippets.md       # CSS片段（13个）
+    ├── scoring-rules.md       # 16+1维度打分细则
+    ├── bad-taste.md          # 土味清单（26项原+15项Taste新增）
+    ├── code-snippets.md       # CSS片段（13个原+5个GSAP骨架）
     ├── optimization-priority.md # P0/P1/P2优先级
-    └── weight-profiles.md     # 权重配置（5种场景）
+    ├── weight-profiles.md     # 权重配置（5种场景）
+    └── taste-index.md        # Taste Skill 规范引用索引（新增）
 ```
 
 ---
@@ -301,3 +428,5 @@ ui-design-doctor/
 | 日期 | 版本 | 说明 |
 |------|------|------|
 | 2026-05-28 | v1.0 | 初始创建 |
+| 2026-05-29 | v2.0 | Taste Skill 整合，新增 15 项土味 + 第 17 维度 |
+| 2026-05-29 | v2.1 | 新增 Step 5.5 + JSON 输出格式 |

@@ -279,3 +279,107 @@
 **扣分项**：
 - 暗色模式下文字边缘发虚/彩边 -2
 - 中文断行丑陋（缺 kern） -1
+
+---
+
+## 专项维度：设计规范符合度（第17维度，Taste Skill）
+
+> 以下维度来自 Taste Skill v2-experimental（commit 8e3f2a1）
+> 此维度衡量 UI 是否符合 Taste Skill 设计规范
+
+### 维度17：设计规范符合度（0-10）
+
+| 分数 | 表现 |
+|------|------|
+| 0-2 | 大量使用 AI Default 模式，严重土味 |
+| 3-4 | 存在多个 AI Default 模式问题 |
+| 5-6 | 部分符合规范，但有明显改进空间 |
+| 7-8 | 较好符合规范，只有少量可选优化 |
+| 9-10 | 完全符合 Taste Skill 规范，设计考究 |
+
+**权重**：5%（在总评中占比）
+
+**子维度评分**：
+
+| 子维度 | 说明 | 检查方法 | 权重 |
+|--------|------|---------|------|
+| VARIANCE 合规 | 布局多样性是否达标 | 检查是否使用默认居中布局 | 35% |
+| MOTION 合规 | 动效编排是否达标 | 检查是否使用禁用 scroll 模式 | 35% |
+| DENSITY 合规 | 视觉密度是否达标 | 检查信息密度与场景是否匹配 | 30% |
+
+**子维度评分规则**：
+
+| 值范围 | VARIANCE 表现 | MOTION 表现 | DENSITY 表现 |
+|--------|--------------|-------------|--------------|
+| 1-3 | 居中对称布局为主 | 无动效或线性动效 | 过疏，大量留白 |
+| 4-6 | 部分居中，有一定变化 | 适度动效，easing 正常 | 中等密度 |
+| 7-10 | 不对称现代布局 | Spring 物理动效，stagger 入场 | 与场景匹配 |
+
+**加分项（具体技术）**：
+- 三参数在 design.md 中明确设置 +1
+- 三参数值 ≥ 7（高 VARIANCE/MOTION/DENSITY） +2
+- 使用了 GSAP 规范骨架之一 +1
+- 符合设计系统推荐（shadcn/ui/Fluent UI 等） +1
+
+**扣分项**：
+- 使用了 AI Purple/Blue 渐变 -2
+- 使用了 Inter + slate-900 默认字体 -1
+- 使用了居中 Hero 布局（VARIANCE≤4 除外） -1
+- 使用了 window.addEventListener scroll 而非 IntersectionObserver -2
+- 每个 hover 都做动效 -1
+- h-screen 代替 min-h-[100dvh] -1
+- 未设置三参数 -2
+
+### 三参数与评分映射
+
+```python
+# VARIANCE 评分
+if variance >= 7: score = "高多样性（现代不对称布局）"
+elif variance >= 4: score = "中等多样性（部分居中）"
+else: score = "低多样性（居中对称为主）"
+
+# MOTION 评分
+if motion >= 7: score = "丰富动效（Spring 物理）"
+elif motion >= 4: score = "适度动效（hover + scroll）"
+else: score = "基础动效（简单过渡）"
+
+# DENSITY 评分
+if density >= 7: score = "高密度（仪表盘风格）"
+elif density >= 4: score = "中等密度（内容型）"
+else: score = "低密度（展示型）"
+```
+
+### 综合评分计算
+
+```
+总分 = Σ(维度得分 × 权重)
+Taste 合规分 = Σ(子维度合规数 / 3) × 5%
+最终分 = 总分 × (1 + Taste合规分)
+```
+
+### 评分等级
+
+| 等级 | 分数范围 | 说明 |
+|------|---------|------|
+| A | 90-100 | 优秀，几乎无土味 |
+| B | 75-89 | 良好，有少量可优化项 |
+| C | 60-74 | 一般，有明显土味 |
+| D | 45-59 | 较差，土味较重 |
+| F | <45 | 很差，严重土味 |
+
+### 输出格式（JSON）
+
+```json
+{
+  "taste_compliance": {
+    "variance": { "value": 6, "score": 0.8, "status": "pass" },
+    "motion": { "value": 7, "score": 0.9, "status": "pass" },
+    "density": { "value": 5, "score": 0.7, "status": "warning" }
+  },
+  "dimension_17_score": 7.5,
+  "deductions": [
+    { "item": "AI Purple/Blue 渐变", "deduct": -2 },
+    { "item": "Inter + slate-900 默认", "deduct": -1 }
+  ]
+}
+```

@@ -278,3 +278,105 @@ body {
   --accent-on-light: #5B5BD6; /* on #F8F7FC */
 }
 ```
+
+---
+
+## GSAP 规范骨架（Taste Skill）
+
+> 以下 GSAP 骨架来自 Taste Skill v2-experimental（commit 8e3f2a1）
+> AI-Agent 在实现动效时必须遵循以下骨架之一
+
+### 14. Sticky Stack（粘性堆叠）
+
+用于视差滚动效果，多个 card 按顺序 pin 在视口内。
+
+```typescript
+// ✅ 正确：使用 pin + scrub 实现粘性堆叠
+const cards = document.querySelectorAll('.card');
+cards.forEach((card, i) => {
+  gsap.to(card, {
+    scrollTrigger: {
+      trigger: '.container',
+      start: `top+=${i * 100} top`, // 每个 card 错开 100px
+      end: 'bottom bottom',
+      pin: true,
+      scrub: 1,
+    }
+  });
+});
+
+// ❌ 错误：每个 card 都 pin 到顶部
+// gsap.to(card, { scrollTrigger: { pin: true } }); // 错误！
+```
+
+### 15. Horizontal Pan（横向滚动）
+
+用于横向滚动面板，通常配合 pin 使用。
+
+```typescript
+// ✅ 正确：计算可滚动宽度
+const container = document.querySelector('.pan-container');
+const scrollWidth = container.scrollWidth - window.innerWidth;
+
+gsap.to(container, {
+  x: -scrollWidth,
+  scrollTrigger: {
+    trigger: '.wrapper',
+    start: 'top top',
+    end: () => `+=${scrollWidth}`,
+    pin: true,
+    scrub: 1,
+    anticipatePin: 1,
+  }
+});
+
+// ❌ 错误：硬编码 end 值
+// end: "+=3000" // 错误！
+```
+
+### 16. Scroll Reveal Stagger（滚动显现）
+
+用于元素进入视口时分批显现。
+
+```typescript
+// ✅ 正确：使用 stagger 实现批次显现
+const items = document.querySelectorAll('.reveal-item');
+
+ScrollTrigger.create({
+  trigger: '.reveal-container',
+  start: 'top 80%',
+  onEnter: () => {
+    gsap.from(items, {
+      y: 50,
+      opacity: 0,
+      stagger: 0.1,  // 每隔 0.1s 显现一个
+      duration: 0.8,
+      ease: 'power2.out'
+    });
+  }
+});
+
+// ❌ 错误：不用 stagger，全部同时显现
+// ❌ 错误：使用 jQuery 动画而非 GSAP
+```
+
+### 17. Motion 参数对照表
+
+| MOTION 值 | GSAP 方案 | 动画时长 | stagger 间隔 |
+|-----------|----------|---------|-------------|
+| 1-3 | 简单 opacity 变化 | 0.3s | 0.05s |
+| 4-6 | translate + opacity | 0.5-0.8s | 0.1s |
+| 7-10 | 完整物理 spring | 0.8-1.2s | 0.15s |
+
+### 18. 禁用模式清单
+
+```typescript
+// ❌ 禁用：jQuery 动画
+$('.item').animate({ opacity: 0 });  // 错误！
+
+// ❌ 禁用：原生 scroll 事件（在动画中）
+window.addEventListener('scroll', () => { ... });  // 错误！用 IntersectionObserver
+
+// ❌ 禁用：linear 缓动
+gsap.to('.item', { duration: 1, ease: 'linear' });  // 错误！无物理感
+```
